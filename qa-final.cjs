@@ -24,7 +24,7 @@ const { chromium } = require('playwright');
   // melody picker
   await page.locator('.tr-levels button >> nth=1').click();
   await page.waitForTimeout(700);
-  const melodies = await page.$$eval('[data-role="melody-list"] button, .tr-melodies button', els => els.map(e => e.textContent.trim().replace(/\s+/g,' '))).catch(()=>null);
+  const melodies = await page.$$eval('.tr-melody-list .tr-melody-btn', els => els.map(e => e.textContent.trim().replace(/\s+/g,' '))).catch(()=>null);
   console.log('MELODY PICKER', melodies ? melodies.slice(0, 5) : 'NOT FOUND');
   // play happy birthday
   const happy = await page.locator('button:has-text("С днём рождения")').first();
@@ -34,17 +34,14 @@ const { chromium } = require('playwright');
   await page.screenshot({ path: '../qa-melody-round.png' });
   // random notes full round with skip/replay semantics
   await page.click('#trBack');
+  await page.click('#trCardList .card >> nth=0');
   await page.locator('.tr-levels button >> nth=0').click();
   await page.waitForTimeout(300);
-  // answer prompts by reading aria-label of prompt core
+  // answer prompts by reading the note midi straight off the staff (two octaves: C3..B4)
   let answered = 0;
   for (let i = 0; i < 30; i++) {
-    const label = await page.getAttribute('[data-role="core"]', 'aria-label').catch(()=>null);
-    if (!label) break;
-    const m = label.match(/Нота ([А-Яа-я]+♯?)/);
-    if (!m) break;
-    const midi = await page.evaluate((n) => 60 + ["До","До♯","Ре","Ре♯","Ми","Фа","Фа♯","Соль","Соль♯","Ля","Ля♯","Си"].indexOf(n), m[1]);
-    if (midi < 60) break;
+    const midi = await page.$eval('[data-role="core"] svg.tr-staff', el => Number(el.dataset.midi)).catch(()=>null);
+    if (midi === null) break;
     await page.click(`.piano .pkey[data-midi="${midi}"]`);
     await page.waitForTimeout(90);
     answered++;
@@ -59,7 +56,7 @@ const { chromium } = require('playwright');
   for (let i = 0; i < 3; i++) {
     await page.mouse.move(box.x + box.width/2, box.y + box.height/2);
     await page.mouse.down();
-    await page.mouse.move(box.x + box.width/2 + 90, box.y + box.height/2, {steps: 10});
+    await page.mouse.move(box.x + box.width/2 - 90, box.y + box.height/2, {steps: 10});
     await page.mouse.up();
     await page.waitForTimeout(120);
   }

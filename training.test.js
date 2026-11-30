@@ -68,23 +68,29 @@ test("normalizeMelodies: контракт MelodyData (массив и {melodies}
   assert.deepEqual(api.normalizeMelodies(null), []);
 });
 
-test("genNotesRound: 12 нот без повторов подряд", () => {
+test("genNotesRound: 12 нот из двух октав (C3..B4) без повторов подряд", () => {
   const r = api.genNotesRound(12);
   assert.equal(r.length, 12);
   for (let i = 0; i < r.length; i++) {
-    assert.ok(r[i].answer >= 60 && r[i].answer <= 71, "нота вне C4..B4");
+    assert.ok(r[i].answer >= 48 && r[i].answer <= 71, "нота вне C3..B4");
     if (i) assert.notEqual(r[i].answer, r[i - 1].answer, "повтор подряд");
   }
+  // обе октавы встречаются в длинном раунде
+  const long = api.genNotesRound(60);
+  assert.ok(long.some(p => p.answer < 60), "нет басовой октавы");
+  assert.ok(long.some(p => p.answer >= 60), "нет скрипичной октавы");
 });
 
-test("genIntervalsRound: ответ = база + интервал, в пределах октавы", () => {
+test("genIntervalsRound: ответ = база + интервал, базы в обеих октавах", () => {
   const r = api.genIntervalsRound(10);
   assert.equal(r.length, 10);
   for (const p of r) {
-    assert.ok(p.answer >= 60 && p.answer <= 71);
+    assert.ok(p.answer >= 49 && p.answer <= 71);
     assert.equal(p.answer - p.base, p.iv.semi);
     assert.ok(api.INTERVALS.includes(p.iv));
   }
+  const many = api.genIntervalsRound(80);
+  assert.ok(many.some(p => p.base < 60), "нет баз в басовой октаве");
 });
 
 test("mergeRecord: обновление рекордов", () => {
@@ -110,8 +116,22 @@ test("staffSVG: svg-разметка и добавочная линейка дл
   const s = api.staffSVG(60);
   assert.match(s, /<svg class="tr-staff"/);
   assert.match(s, /<ellipse cx="92" cy="114"/);
+  assert.match(s, /data-clef="treble"/);
   const s2 = api.staffSVG(71);
   assert.doesNotMatch(s2, /x1="76" x2="108"/, "лишняя добавочная линейка");
+});
+
+test("clefFor и басовый ключ: ниже До4 — басовый стан", () => {
+  assert.equal(api.clefFor(60), "treble");
+  assert.equal(api.clefFor(59), "bass");
+  assert.equal(api.staffY(43, "bass"), 100, "G2 — нижняя линейка басового стана");
+  assert.equal(api.staffY(53, "bass"), 58, "F3 — вторая линейка сверху (линия Фа)");
+  const bass = api.staffSVG(48); // До3
+  assert.match(bass, /data-clef="bass"/);
+  assert.match(bass, /BASS_CLEF|tr-clef/);
+  assert.doesNotMatch(bass, /x1="76" x2="108"/, "До3 внутри стана — без добавочных линеек");
+  const above = api.staffSVG(60, "bass"); // До4 над басовым станом
+  assert.match(above, /x1="76" x2="108" y1="30"/, "До4 — добавочная линейка над басовым станом");
 });
 
 // ——— 4. Зачёт раунда: каждое задание считается один раз ———

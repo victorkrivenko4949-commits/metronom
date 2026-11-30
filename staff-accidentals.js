@@ -87,7 +87,7 @@
         nameEl.textContent = FLAT_NAMES[pc] + ' (= ' + SHARP_NAMES[pc] + ')';
       }
     } else {
-      if (pc === 1) { // До♯ стоит на добавочной линейке, как и До
+      if (pc === 1 && svg.getAttribute('data-clef') !== 'bass') { // До♯ скрипичного ключа — на добавочной линейке, как и До
         var lines = svg.querySelector('g');
         if (lines) lines.appendChild(el('line', { x1: 76, x2: 108, y1: y, y2: y }));
       }

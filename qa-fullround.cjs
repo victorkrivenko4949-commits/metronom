@@ -11,40 +11,22 @@ const { chromium } = require('playwright');
   await page.click('#trCardList .card >> nth=0');
   await page.locator('.tr-levels .primary >> nth=0').click();
   await page.waitForTimeout(300);
+  // Ответ читается прямо со стана: data-midi ноты (две октавы: C3..B4)
+  const midiNow = () => page.$eval('[data-role="core"] svg.tr-staff', el => Number(el.dataset.midi));
   let attempts = 0;
   while (attempts < 40) {
-    // Enable names via checkbox to parse answers
-    const nm = await page.evaluate(() => {
-      const el = document.querySelector('[data-role="core"] .tr-note-name');
-      return el ? el.textContent : null;
-    });
-    if (!nm) { console.log('no note name at attempt', attempts); break; }
-    let target = nm;
-    if (target === 'Какая это нота?') {
-      // toggle reveal via wrong answer once
-      await page.click('.piano .pkey[data-midi="60"]');
-      await page.waitForTimeout(150);
-      target = await page.evaluate(() => document.querySelector('[data-role="core"] .tr-note-name').textContent);
-    }
-    const midi = await page.evaluate((n) => 60 + ["До","До♯","Ре","Ре♯","Ми","Фа","Фа♯","Соль","Соль♯","Ля","Ля♯","Си"].indexOf(n), target);
-    if (midi < 60) { console.log('bad midi', target); break; }
-    if (target !== nm) {
-      // we already made a wrong attempt; press right key now
-      await page.click(`.piano .pkey[data-midi="${midi}"]`);
-      await page.waitForTimeout(120);
-    }
-    if (midi !== 60 || target === nm) {
-      await page.click(`.piano .pkey[data-midi="${midi}"]`);
-      await page.waitForTimeout(120);
-    }
+    const midi = await midiNow().catch(() => null);
+    if (midi === null) { console.log('no staff at attempt', attempts); break; }
+    await page.click(`.piano .pkey[data-midi="${midi}"]`);
+    await page.waitForTimeout(120);
     attempts++;
     if (await page.locator('.tr-summary').count()) break;
   }
   console.log('ATTEMPTS', attempts);
-  console.log('SUMMARY', (await page.locator('.tr-summary').innerText().catch(()=>'-')).replace(/\n/g,' | '));
+  console.log('SUMMARY', (await page.locator('.tr-summary').innerText().catch(() => '-')).replace(/\n/g, ' | '));
   await page.screenshot({ path: '../qa-summary.png' });
   await page.click('#trBack');
-  console.log('CARDS RECORDS', (await page.locator('#trCardList .card').first().innerText()).replace(/\n/g,' | '));
+  console.log('CARDS RECORDS', (await page.locator('#trCardList .card').first().innerText()).replace(/\n/g, ' | '));
   console.log('ERRORS', JSON.stringify(errors));
   await context.close(); await browser.close();
 })().catch(e => { console.error('FAIL', e.message); process.exit(1); });

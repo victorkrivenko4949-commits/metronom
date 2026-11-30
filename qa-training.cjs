@@ -9,12 +9,9 @@ const { chromium } = require('playwright');
 
   async function readAnswer(page) {
     return page.evaluate(() => {
-      const el = document.querySelector('[data-role="core"] svg ellipse');
+      const el = document.querySelector('[data-role="core"] svg.tr-staff');
       if (!el) return null;
-      const y = Number(el.getAttribute('cy'));
-      // Inverse of staffY: dia = (100 - y)/7 + 30 ... use table
-      const TABLE = {100:60,93:61,86:62,79:63,72:64,65:65,58:66,51:67,44:68};
-      return TABLE[y] !== undefined ? TABLE[y] : null;
+      return Number(el.dataset.midi);
     });
   }
 

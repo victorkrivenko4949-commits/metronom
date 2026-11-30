@@ -271,6 +271,12 @@ button.primary.playing { background: transparent; color: var(--accent); }
   transition: background .18s ease, color .18s ease;
 }
 .tab[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); }
+/* Узкие экраны: четыре вкладки помещаются целиком, без прокрутки ряда */
+@media (max-width: 520px) {
+  .tabs { gap: 2px; padding: 3px; }
+  .tab { padding: var(--space-2) var(--space-2); font-size: var(--text-sm); }
+}
+
 
 /* ——— Тюнер ——— */
 .tuner-note {
@@ -464,8 +470,9 @@ kbd { font: inherit; padding: 0 var(--space-1); border: 1px solid var(--border);
 .pkey { border: 1px solid var(--border); border-radius: 0 0 8px 8px; cursor: pointer; padding: 0; font: inherit; position: relative; }
 .pkey.white { flex: 1; background: linear-gradient(oklch(0.96 0.004 85), oklch(0.9 0.006 85)); }
 .pkey.white .pkey-label { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; font-size: var(--text-xs); font-weight: 700; color: #565656; line-height: 1.1; }
+.pkey-label, .pkey-label small { pointer-events: none; }
 .pkey-label small { display: block; font-weight: 400; font-size: 10px; color: #9a9a9a; }
-.pkey.black { position: absolute; top: 0; height: 62%; width: 9.2%; background: linear-gradient(oklch(0.34 0.012 260), oklch(0.21 0.012 260)); border-color: oklch(0.15 0.01 260); border-radius: 0 0 6px 6px; z-index: 2; }
+.pkey.black { position: absolute; top: 0; height: 62%; width: 4.6%; background: linear-gradient(oklch(0.34 0.012 260), oklch(0.21 0.012 260)); border-color: oklch(0.15 0.01 260); border-radius: 0 0 6px 6px; z-index: 2; }
 .pkey.black .pkey-label { position: absolute; left: 0; right: 0; bottom: 7px; text-align: center; font-size: 9.5px; font-weight: 700; color: oklch(0.8 0.01 260); white-space: nowrap; }
 @media (hover: hover) {
   .pkey.white:hover { box-shadow: inset 0 -5px 0 var(--accent); }
@@ -484,6 +491,7 @@ kbd { font: inherit; padding: 0 var(--space-1); border: 1px solid var(--border);
 @keyframes keyhint { 0%, 100% { box-shadow: 0 0 0 3px var(--accent); } 50% { box-shadow: 0 0 0 6px var(--accent); } }
 .phint-arrow { position: absolute; left: 50%; top: -34px; transform: translateX(-50%); color: var(--accent); z-index: 4; pointer-events: none; animation: hintbounce .75s ease-in-out infinite; }
 @keyframes hintbounce { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, 7px); } }
+@keyframes cheq { 0%, 100% { height: 4px; } 50% { height: 14px; } }
 
 .tr-summary { text-align: center; padding-top: var(--space-2); }
 .tr-summary h3 { margin: 0 0 var(--space-2); font-size: var(--text-xl); }
@@ -505,8 +513,37 @@ kbd { font: inherit; padding: 0 var(--space-1); border: 1px solid var(--border);
   .piano { height: clamp(190px, 32vh, 260px); }
   .tr-hud { gap: var(--space-4); }
 }
+/* ——— Аккорды гитары ——— */
+#chordsView { grid-template-columns: minmax(0, 1fr); max-width: 1000px; }
+.ch-filters { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-3) 0 var(--space-4); }
+.ch-chip { border: 1px solid var(--border); background: var(--surface-2); color: var(--text); border-radius: 999px; padding: 6px 14px; font: inherit; font-size: var(--text-sm); cursor: pointer; transition: border-color .18s ease, background .18s ease; }
+.ch-chip:hover { border-color: var(--accent); }
+.ch-chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.ch-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: var(--space-3); }
+.ch-card { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: var(--space-3) 6px 8px; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text); font: inherit; cursor: pointer; transition: border-color .18s ease; }
+.ch-card:hover { border-color: var(--accent); }
+.ch-card svg { width: 100%; max-width: 96px; height: auto; }
+.ch-name { font-weight: 700; font-size: 17px; line-height: 1.1; }
+.ch-sub { font-size: 10.5px; color: var(--text-muted); text-align: center; line-height: 1.2; }
+.ch-det { margin-top: var(--space-5); }
+.ch-det-name { font-size: clamp(34px, 6vw, 52px); font-weight: 800; letter-spacing: .5px; line-height: 1.1; }
+.ch-det-name .ok { color: var(--accent); }
+.ch-det-conf { font-size: var(--text-sm); color: var(--text-muted); margin-top: var(--space-2); }
+.ch-chroma { display: flex; gap: 3px; align-items: flex-end; height: 72px; margin-top: var(--space-4); }
+.ch-chroma span { flex: 1; background: var(--border); border-radius: 2px 2px 0 0; height: 2%; min-height: 2%; position: relative; transition: height .12s linear; }
+.ch-chroma span::after { content: attr(data-n); position: absolute; bottom: -16px; left: 0; right: 0; text-align: center; font-size: 9px; color: var(--text-muted); }
+.ch-chroma span.on { background: var(--accent); }
+.ch-det-anim { display: flex; align-items: center; gap: 10px; margin-top: var(--space-3); color: var(--text-muted); font-size: var(--text-sm); }
+.ch-det-anim .bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; }
+.ch-det-anim .bars i { width: 3px; background: currentColor; border-radius: 1px; animation: cheq .9s ease-in-out infinite; }
+.ch-det-anim .bars i:nth-child(2) { animation-delay: .15s; } .ch-det-anim .bars i:nth-child(3) { animation-delay: .3s; }
+.ch-hist { display: flex; flex-wrap: wrap; gap: 6px; margin-top: var(--space-4); }
+.ch-hist b { display: inline-block; padding: 4px 10px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); font-weight: 700; }
+.ch-hist b.fresh { border-color: var(--accent); color: var(--accent); }
+
 @media (prefers-reduced-motion: reduce) {
   .sd-dot, .sd-chevron.l, .sd-chevron.r, .tr-nav.left, .tr-nav.right, .pkey.ok, .pkey.bad, .pkey.hint, .phint-arrow { animation: none !important; }
+  .ch-det-anim .bars i { animation: none !important; }
 }
 </style>
 </head>
@@ -530,6 +567,7 @@ kbd { font: inherit; padding: 0 var(--space-1); border: 1px solid var(--border);
     <button class="tab" id="tabMetronome" role="tab" type="button" aria-selected="true" aria-controls="metronomeView">Метроном</button>
     <button class="tab" id="tabTuner" role="tab" type="button" aria-selected="false" aria-controls="tunerView" tabindex="-1">Тюнер</button>
     <button class="tab" id="tabTraining" role="tab" type="button" aria-selected="false" aria-controls="trainingView" tabindex="-1">Тренировка</button>
+    <button class="tab" id="tabChords" role="tab" type="button" aria-selected="false" aria-controls="chordsView" tabindex="-1">Аккорды</button>
   </div>
 </nav>
 
@@ -693,6 +731,30 @@ kbd { font: inherit; padding: 0 var(--space-1); border: 1px solid var(--border);
       <h3 class="tr-drill-title" id="trDrillName"></h3>
     </div>
     <div id="trStage"></div>
+  </section>
+</main>
+
+<main class="layout" id="chordsView" hidden role="tabpanel" aria-labelledby="tabChords">
+  <section class="panel" aria-label="Библиотека аккордов">
+    <p class="eyebrow">Гитара</p>
+    <h2 class="tr-title">Аккорды</h2>
+    <p class="tr-lead">Все основные аккорды: открытые формы и барре (ми- и ля-формы). Нажмите на аккорд, чтобы услышать, как он звучит.</p>
+    <div class="ch-filters" id="chFilters" role="group" aria-label="Фильтры аккордов"></div>
+    <div class="ch-grid" id="chGrid"></div>
+  </section>
+
+  <section class="panel ch-det" aria-label="Распознавание аккордов">
+    <p class="eyebrow">Распознавание</p>
+    <h2 class="tr-title">Узнавание аккордов</h2>
+    <p class="tr-lead">Включите микрофон и сыграйте аккорд на гитаре — приложение определит его по звуку.</p>
+    <div class="controls playback">
+      <button class="primary" id="chDetectBtn" type="button">Включить микрофон</button>
+    </div>
+    <div id="chDetectError" class="tuner-error" hidden><p id="chDetectErrorText"></p></div>
+    <div class="ch-det-name" id="chDetName" aria-live="polite">—</div>
+    <div class="ch-det-conf" id="chDetConf">Сыграйте аккорд целиком и дайте ему прозвучать</div>
+    <div class="ch-chroma" id="chChroma" aria-hidden="true"></div>
+    <div class="ch-hist" id="chHist" aria-live="polite"></div>
   </section>
 </main>
 
@@ -2121,6 +2183,163 @@ window.TunerEngine = { GuitarTuner, PitchDetector, TUNINGS, NOTE_NAMES, noteToMi
 </script>
 <script src="melody-data.js" defer></script>
 <script>
+/* ——— Звук рояля: сэмплы акустического рояля (MusyngKite, gleitz/midi-js-soundfonts).
+   Грузятся с CDN один раз и кэшируются браузером; если сети нет — запасной синтезатор. ——— */
+window.PianoSound = (function () {
+  "use strict";
+  var CDN_URLS = [
+    "https://cdn.jsdelivr.net/gh/gleitz/midi-js-soundfonts@master/MusyngKite/acoustic_grand_piano-mp3.js",
+    "https://gleitz.github.io/midi-js-soundfonts/MusyngKite/acoustic_grand_piano-mp3.js"
+  ];
+  var SHARP_EN = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+  var status = "idle"; // idle | loading | ready | failed
+  var urlIdx = 0;
+  var buffers = {};   // midi -> AudioBuffer
+  var decoding = {};  // midi -> Promise
+  var failedNotes = {};
+  var out = null;    // общий gain для рояля
+
+  function noteId(midi) {
+    return SHARP_EN[((midi % 12) + 12) % 12] + (Math.floor(midi / 12) - 1);
+  }
+  function soundfont() {
+    try { return window.MIDI && window.MIDI.Soundfont && window.MIDI.Soundfont.acoustic_grand_piano; }
+    catch (e) { return null; }
+  }
+  function ensureOut() {
+    ensureCtx();
+    if (!ctx || ctx.state !== "running") return null;
+    if (!out) {
+      out = ctx.createGain();
+      out.gain.value = 0.9;
+      var comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -10; comp.knee.value = 6; comp.ratio.value = 4;
+      comp.attack.value = 0.003; comp.release.value = 0.25;
+      out.connect(comp).connect(ctx.destination);
+    }
+    return out;
+  }
+  function dataUriToArrayBuffer(dataUri) {
+    var b64 = dataUri.slice(dataUri.indexOf(",") + 1);
+    var bin = atob(b64);
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes.buffer;
+  }
+  function decode(midi) {
+    if (buffers[midi]) return Promise.resolve(buffers[midi]);
+    if (decoding[midi]) return decoding[midi];
+    var sf = soundfont();
+    var id = noteId(midi);
+    if (!sf || !sf[id]) { failedNotes[midi] = true; return Promise.resolve(null); }
+    decoding[midi] = new Promise(function (resolve) {
+      try {
+        var done = function (buf) { if (buf) buffers[midi] = buf; else failedNotes[midi] = true; delete decoding[midi]; resolve(buffers[midi] || null); };
+        var ab = dataUriToArrayBuffer(sf[id]);
+        var p = ctx.decodeAudioData(ab, function (b) { done(b); }, function () { done(null); });
+        if (p && p.then) p.then(done, function () { done(null); });
+      } catch (e) { failedNotes[midi] = true; delete decoding[midi]; resolve(null); }
+    });
+    return decoding[midi];
+  }
+  function load() {
+    if (status !== "idle") return;
+    status = "loading";
+    var tryNext = function () {
+      if (urlIdx >= CDN_URLS.length) { status = "failed"; return; }
+      var s = document.createElement("script");
+      s.src = CDN_URLS[urlIdx];
+      s.onload = function () {
+        if (soundfont()) { status = "ready"; warmup(); }
+        else { urlIdx++; tryNext(); }
+      };
+      s.onerror = function () { urlIdx++; tryNext(); };
+      document.head.appendChild(s);
+    };
+    tryNext();
+  }
+  function warmup() {
+    if (status === "idle") load();
+    if (status !== "ready") return;
+    ensureCtx();
+    if (!ctx || ctx.state !== "running") return;
+    for (var m = 40; m <= 76; m++) if (!failedNotes[m]) decode(m);
+  }
+  // Запасной синтезатор — пока сэмплы не загружены или недоступны
+  function synth(midi) {
+    try {
+      ensureCtx();
+      if (!ctx || ctx.state !== "running") return;
+      var t = ctx.currentTime;
+      var f = 440 * Math.pow(2, (midi - 69) / 12);
+      var g = ctx.createGain();
+      g.connect(ctx.destination);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.2, t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
+      var o1 = ctx.createOscillator();
+      o1.type = "triangle"; o1.frequency.value = f;
+      var o2 = ctx.createOscillator();
+      o2.type = "sine"; o2.frequency.value = f * 2;
+      var g2 = ctx.createGain(); g2.gain.value = 0.3;
+      o1.connect(g); o2.connect(g2).connect(g);
+      o1.start(t); o2.start(t);
+      o1.stop(t + 0.95); o2.stop(t + 0.95);
+    } catch (e) {}
+  }
+  function play(midi, vel) {
+    if (status === "idle") load();
+    var buf = buffers[midi];
+    if (buf) {
+      try {
+        var dest = ensureOut();
+        if (!dest) return;
+        var src = ctx.createBufferSource();
+        src.buffer = buf;
+        var g = ctx.createGain();
+        g.gain.value = vel === undefined ? 0.85 : vel;
+        src.connect(g).connect(dest);
+        src.start();
+      } catch (e) {}
+    } else {
+      synth(midi);
+      if (status === "ready" && !failedNotes[midi] && ctx && ctx.state === "running") {
+        decode(midi).then(function (b) { if (b && buffers[midi]) play(midi, vel); });
+      }
+    }
+  }
+  // Аккорд «щипком»: ноты чуть-чуть вразнобой, как на гитаре
+  function playChord(midis) {
+    if (status === "idle") load();
+    for (var i = 0; i < midis.length; i++) {
+      (function (m, delay) {
+        if (buffers[m]) {
+          try {
+            var dest = ensureOut();
+            if (!dest) return;
+            var src = ctx.createBufferSource();
+            src.buffer = buffers[m];
+            var g = ctx.createGain();
+            g.gain.value = 0.45;
+            src.connect(g).connect(dest);
+            src.start(ctx.currentTime + delay);
+          } catch (e) {}
+        } else {
+          setTimeout(function () { play(m, 0.45); }, delay * 1000);
+          if (status === "ready" && !failedNotes[m] && ctx && ctx.state === "running") decode(m);
+        }
+      })(midis[i], i * 0.018);
+    }
+  }
+  return {
+    play: play,
+    playChord: playChord,
+    warmup: warmup,
+    status: function () { return status; },
+  };
+})();
+</script>
+<script>
 /* ——— Тренировка: карточки упражнений (отработка нот / интервалы / слух) ——— */
 (function () {
   "use strict";
@@ -2129,6 +2348,7 @@ window.TunerEngine = { GuitarTuner, PitchDetector, TUNINGS, NOTE_NAMES, noteToMi
   var NOTE_RU = ["До", "До♯", "Ре", "Ре♯", "Ми", "Фа", "Фа♯", "Соль", "Соль♯", "Ля", "Ля♯", "Си"];
   var LATIN = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
   var C4 = 60, B4 = 71;
+  var C3 = 48, B3 = 59; // вторая октава — басовый ключ
 
   function noteName(m) { return NOTE_RU[((m % 12) + 12) % 12]; }
   function midiFreq(m) { return 440 * Math.pow(2, (m - 69) / 12); }
@@ -2138,12 +2358,17 @@ window.TunerEngine = { GuitarTuner, PitchDetector, TUNINGS, NOTE_NAMES, noteToMi
   }
   function noteToMidi4(n) { return C4 + LATIN.indexOf(String(n).replace("♯", "#").slice(0, -1)); }
 
-  // Диатоническая позиция на стане: E4 — нижняя линейка (y=100), шаг 7px
+  // Диатоническая позиция на стане: нижняя линейка y=100, шаг 7px.
+  // Скрипичный ключ: нижняя линейка E4 (dia 30), басовый: нижняя линейка G2 (dia 18).
   var DIA = [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6];
-  function staffY(midi) {
-    var pc = ((midi % 12) + 12) % 12;
-    var dia = DIA[pc] + (Math.floor(midi / 12) - 1) * 7;
-    return 100 + (30 - dia) * 7;
+  var CLEF_REF = { treble: 30, bass: 18 };
+  function diaOf(midi) {
+    return DIA[((midi % 12) + 12) % 12] + (Math.floor(midi / 12) - 1) * 7;
+  }
+  // От До4 и выше — скрипичный ключ, ниже — басовый
+  function clefFor(midi) { return midi >= C4 ? "treble" : "bass"; }
+  function staffY(midi, clef) {
+    return 100 + (CLEF_REF[clef || "treble"] - diaOf(midi)) * 7;
   }
 
   function filterMelodyNotes(notes) {
@@ -2180,10 +2405,14 @@ window.TunerEngine = { GuitarTuner, PitchDetector, TUNINGS, NOTE_NAMES, noteToMi
 
   function rnd(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
 
+  // Задания из двух октав: скрипичный ключ (До4–Си4) и басовый (До3–Си3).
+  // Ключи чередуются по ходу раунда — с вероятностью 70% следующий вопрос в другой октаве.
   function genNotesRound(n) {
-    var prompts = [], prev = -1, m;
+    var prompts = [], prev = -1, m, hi = Math.random() < 0.5;
     for (var i = 0; i < n; i++) {
-      do { m = rnd(C4, B4); } while (m === prev);
+      if (i > 0 && Math.random() < 0.7) hi = !hi;
+      var lo = hi ? C4 : C3, up = hi ? B4 : B3;
+      do { m = rnd(lo, up); } while (m === prev);
       prev = m;
       prompts.push({ answer: m });
     }
@@ -2200,12 +2429,14 @@ window.TunerEngine = { GuitarTuner, PitchDetector, TUNINGS, NOTE_NAMES, noteToMi
     { name: "большая секста", semi: 9 },
   ];
   var WHITE_MIDIS = [60, 62, 64, 65, 67, 69, 71];
+  var WHITE_MIDIS_3 = [48, 50, 52, 53, 55, 57, 59]; // белые клавиши басовой октавы
 
   function genIntervalsRound(n) {
     var prompts = [];
+    var allBases = WHITE_MIDIS.concat(WHITE_MIDIS_3);
     for (var i = 0; i < n; i++) {
       var iv = INTERVALS[rnd(0, INTERVALS.length - 1)];
-      var bases = WHITE_MIDIS.filter(function (b) { return b + iv.semi <= B4; });
+      var bases = allBases.filter(function (b) { return b + iv.semi <= B4; });
       var base = bases[rnd(0, bases.length - 1)];
       prompts.push({ answer: base + iv.semi, base: base, iv: iv });
     }
@@ -2232,17 +2463,38 @@ window.TunerEngine = { GuitarTuner, PitchDetector, TUNINGS, NOTE_NAMES, noteToMi
   // Скрипичный ключ: контур из Treble clef.svg (Wikimedia Commons, public domain)
   var CLEF = "<g class=\"tr-clef\" transform=\"matrix(0.023717,0,0,0.023717,-7.145,-93.275)\"><path d=\"M 2002,7851 C 1941,7868 1886,7906 1835,7964 C 1784,8023 1759,8088 1759,8158 C 1759,8202 1774,8252 1803,8305 C 1832,8359 1876,8398 1933,8423 C 1952,8427 1961,8437 1961,8451 C 1961,8456 1954,8461 1937,8465 C 1846,8442 1771,8393 1713,8320 C 1655,8246 1625,8162 1623,8066 C 1626,7963 1657,7867 1716,7779 C 1776,7690 1853,7627 1947,7590 L 1878,7235 C 1724,7363 1599,7496 1502,7636 C 1405,7775 1355,7926 1351,8089 C 1353,8162 1368,8233 1396,8301 C 1424,8370 1466,8432 1522,8489 C 1635,8602 1782,8661 1961,8667 C 2022,8663 2087,8652 2157,8634 L 2002,7851 z M 2074,7841 L 2230,8610 C 2384,8548 2461,8413 2461,8207 C 2452,8138 2432,8076 2398,8021 C 2365,7965 2321,7921 2265,7889 C 2209,7857 2146,7841 2074,7841 z M 1869,6801 C 1902,6781 1940,6746 1981,6697 C 2022,6649 2062,6592 2100,6528 C 2139,6463 2170,6397 2193,6330 C 2216,6264 2227,6201 2227,6143 C 2227,6118 2225,6093 2220,6071 C 2216,6035 2205,6007 2186,5988 C 2167,5970 2143,5960 2113,5960 C 2053,5960 1999,5997 1951,6071 C 1914,6135 1883,6211 1861,6297 C 1838,6384 1825,6470 1823,6557 C 1828,6656 1844,6737 1869,6801 z M 1806,6859 C 1761,6697 1736,6532 1731,6364 C 1732,6256 1743,6155 1764,6061 C 1784,5967 1813,5886 1851,5816 C 1888,5746 1931,5693 1979,5657 C 2022,5625 2053,5608 2070,5608 C 2083,5608 2094,5613 2104,5622 C 2114,5631 2127,5646 2143,5666 C 2262,5835 2322,6039 2322,6277 C 2322,6390 2307,6500 2277,6610 C 2248,6719 2205,6823 2148,6920 C 2090,7018 2022,7103 1943,7176 L 2024,7570 C 2068,7565 2098,7561 2115,7561 C 2191,7561 2259,7577 2322,7609 C 2385,7641 2439,7684 2483,7739 C 2527,7793 2561,7855 2585,7925 C 2608,7995 2621,8068 2621,8144 C 2621,8262 2590,8370 2528,8467 C 2466,8564 2373,8635 2248,8681 C 2256,8730 2270,8801 2291,8892 C 2311,8984 2326,9057 2336,9111 C 2346,9165 2350,9217 2350,9268 C 2350,9347 2331,9417 2293,9479 C 2254,9541 2202,9589 2136,9623 C 2071,9657 1999,9674 1921,9674 C 1811,9674 1715,9643 1633,9582 C 1551,9520 1507,9437 1503,9331 C 1506,9284 1517,9240 1537,9198 C 1557,9156 1584,9122 1619,9096 C 1653,9069 1694,9055 1741,9052 C 1780,9052 1817,9063 1852,9084 C 1886,9106 1914,9135 1935,9172 C 1955,9209 1966,9250 1966,9294 C 1966,9353 1946,9403 1906,9444 C 1866,9485 1815,9506 1754,9506 L 1731,9506 C 1770,9566 1834,9597 1923,9597 C 1968,9597 2014,9587 2060,9569 C 2107,9550 2146,9525 2179,9493 C 2212,9461 2234,9427 2243,9391 C 2260,9350 2268,9293 2268,9222 C 2268,9174 2263,9126 2254,9078 C 2245,9031 2231,8968 2212,8890 C 2193,8813 2179,8753 2171,8712 C 2111,8727 2049,8735 1984,8735 C 1875,8735 1772,8713 1675,8668 C 1578,8623 1493,8561 1419,8481 C 1346,8401 1289,8311 1248,8209 C 1208,8108 1187,8002 1186,7892 C 1190,7790 1209,7692 1245,7600 C 1281,7507 1327,7419 1384,7337 C 1441,7255 1500,7180 1561,7113 C 1623,7047 1704,6962 1806,6859 z\"/></g>";
 
-  function staffSVG(midi) {
-    var y = staffY(midi);
+  // Басовый ключ: контур из Bass clef.svg (Wikimedia Commons, public domain).
+  // Точки глифа фланкируют линию Фа3 (y=58): matrix подобрана так, чтобы
+  // верх завитка был у верхней линейки, хвост — у нижней.
+  var BASS_CLEF_PATH = "<path d=\"M 1239,8245 C 1397,8138 1515,8057 1591,8001 C 1667,7946 1747,7877 1829,7795 C 1911,7713 1980,7620 2036,7517 C 2080,7441 2118,7353 2149,7253 C 2180,7154 2196,7058 2199,6967 C 2199,6882 2188,6801 2165,6725 C 2143,6648 2105,6585 2051,6534 C 1997,6484 1927,6459 1840,6459 C 1756,6459 1677,6476 1603,6509 C 1530,6543 1478,6597 1449,6673 C 1449,6680 1445,6689 1439,6702 C 1441,6718 1449,6730 1464,6739 C 1479,6748 1492,6752 1504,6752 C 1510,6752 1527,6749 1553,6743 C 1580,6737 1602,6733 1620,6733 C 1673,6733 1720,6752 1763,6789 C 1805,6826 1826,6871 1826,6924 C 1826,6962 1815,6998 1794,7031 C 1773,7064 1744,7091 1707,7110 C 1670,7130 1629,7139 1585,7139 C 1505,7139 1437,7115 1381,7066 C 1326,7016 1298,6953 1298,6874 C 1298,6773 1329,6686 1390,6612 C 1452,6538 1530,6483 1626,6446 C 1721,6408 1817,6390 1915,6390 C 2022,6390 2124,6417 2219,6472 C 2315,6526 2390,6601 2446,6694 C 2502,6788 2531,6888 2531,6996 C 2531,7188 2467,7366 2339,7531 C 2211,7696 2053,7839 1864,7961 C 1738,8044 1534,8156 1253,8297 L 1239,8245 z M 2628,6698 C 2628,6662 2641,6632 2667,6608 C 2692,6583 2723,6571 2760,6571 C 2792,6571 2822,6585 2849,6612 C 2876,6638 2889,6669 2889,6703 C 2889,6739 2875,6770 2849,6795 C 2821,6819 2790,6831 2755,6831 C 2718,6831 2688,6819 2664,6792 C 2640,6766 2628,6735 2628,6698 z M 2628,7222 C 2628,7186 2641,7155 2665,7131 C 2690,7106 2721,7094 2760,7094 C 2792,7094 2821,7107 2849,7134 C 2875,7161 2889,7190 2889,7222 C 2889,7261 2876,7292 2851,7317 C 2825,7342 2795,7355 2760,7355 C 2721,7355 2690,7342 2665,7318 C 2641,7294 2628,7262 2628,7222 z\"/>";
+  var BASS_CLEF = "<g class=\"tr-clef\" transform=\"matrix(0.02767,0,0,0.02767,-18.3,-134.4)\">" + BASS_CLEF_PATH + "</g>";
+
+  function staffSVG(midi, clef) {
+    clef = clef || clefFor(midi);
+    var y = staffY(midi, clef);
+    var ref = CLEF_REF[clef];
+    var dia = diaOf(midi);
     var lines = [44, 58, 72, 86, 100].map(function (v) {
       return '<line x1="12" x2="248" y1="' + v + '" y2="' + v + '"/>';
     }).join("");
-    var ledger = midi === 60 ? '<line x1="76" x2="108" y1="' + y + '" y2="' + y + '"/>' : "";
+    // добавочные линейки: ниже стана (dia < ref) и выше (dia > ref+8), с шагом в одну линейку
+    var ledgers = "";
+    if (dia < ref) {
+      for (var L = ref - 2; L >= dia; L -= 2) {
+        var ly = 100 + (ref - L) * 7;
+        ledgers += '<line x1="76" x2="108" y1="' + ly + '" y2="' + ly + '"/>';
+      }
+    } else if (dia > ref + 8) {
+      for (var L2 = ref + 10; L2 <= dia; L2 += 2) {
+        var ly2 = 100 + (ref - L2) * 7;
+        ledgers += '<line x1="76" x2="108" y1="' + ly2 + '" y2="' + ly2 + '"/>';
+      }
+    }
     var stem = '<line x1="100" y1="' + (y - 5) + '" x2="100" y2="' + (y - 50) + '"/>';
-    return '<svg class="tr-staff" viewBox="0 0 260 148" aria-hidden="true">' +
-      '<g stroke="currentColor" stroke-width="1.6" fill="none">' + lines + ledger + stem + '</g>' +
+    return '<svg class="tr-staff" viewBox="0 0 260 148" aria-hidden="true" data-clef="' + clef + '" data-midi="' + midi + '">' +
+      '<g stroke="currentColor" stroke-width="1.6" fill="none">' + lines + ledgers + stem + '</g>' +
       '<ellipse cx="92" cy="' + y + '" rx="9.5" ry="7" fill="currentColor"/>' +
-      CLEF + '</svg>';
+      (clef === "bass" ? BASS_CLEF : CLEF) + '</svg>';
   }
 
   // ——— Чистая логика раунда: каждое задание учитывается ровно один раз ———
@@ -2323,6 +2575,7 @@ window.TunerEngine = { GuitarTuner, PitchDetector, TUNINGS, NOTE_NAMES, noteToMi
   var __TR_API__ = {
     noteName: noteName, midiFreq: midiFreq, fmtTime: fmtTime, noteToMidi4: noteToMidi4,
     staffY: staffY, staffSVG: staffSVG, filterMelodyNotes: filterMelodyNotes,
+    clefFor: clefFor, diaOf: diaOf,
     normalizeMelodies: normalizeMelodies, genNotesRound: genNotesRound,
     genIntervalsRound: genIntervalsRound, genEarRound: genEarRound,
     INTERVALS: INTERVALS, mergeRecord: mergeRecord,
@@ -2338,7 +2591,8 @@ window.TunerEngine = { GuitarTuner, PitchDetector, TUNINGS, NOTE_NAMES, noteToMi
   var $ = function (id) { return document.getElementById(id); };
   var tabTr = $("tabTraining"), viewTr = $("trainingView");
   var tabM = $("tabMetronome"), tabT = $("tabTuner");
-  var TABS = [tabM, tabTr, tabT]; // порядок как на экране
+  var tabC = $("tabChords"), viewC = $("chordsView");
+  var TABS = [tabM, tabTr, tabT, tabC]; // порядок как на экране
   var cardsEl = $("trCards"), drillEl = $("trDrill"), stage = $("trStage");
   var activeCardBtn = null;
   var round = null;
@@ -2352,16 +2606,21 @@ window.TunerEngine = { GuitarTuner, PitchDetector, TUNINGS, NOTE_NAMES, noteToMi
     if (on) {
       $("metronomeView").hidden = true;
       $("tunerView").hidden = true;
+      viewC.hidden = true;
       tabM.setAttribute("aria-selected", "false"); tabM.tabIndex = -1;
       tabT.setAttribute("aria-selected", "false"); tabT.tabIndex = -1;
+      tabC.setAttribute("aria-selected", "false"); tabC.tabIndex = -1;
       try { if (state.playing) stop(); } catch (e) {} // метроном тоже глушим
       var tBtn = $("tStartBtn"); // останавливаем тюнер, освобождаем микрофон
       if (tBtn && tBtn.classList.contains("playing")) tBtn.click();
+      if (window.__CHORDS__) try { window.__CHORDS__.suspend(); } catch (e) {} // и распознавание аккордов
+      try { window.PianoSound.warmup(); } catch (e) {} // заранее готовим звук рояля
     }
   }
   tabTr.addEventListener("click", function () { stopTempoHold(); setTrainingTab(true); });
   tabM.addEventListener("click", function () { setTrainingTab(false); });
   tabT.addEventListener("click", function () { setTrainingTab(false); });
+  tabC.addEventListener("click", function () { setTrainingTab(false); });
 
   // Клавиши ← → Home End по всем трём вкладкам (замещает обработку двух вкладок).
   // Capture-фаза на .tabs-wrap срабатывает раньше прежнего обработчика на .tabs.
@@ -2414,27 +2673,9 @@ window.TunerEngine = { GuitarTuner, PitchDetector, TUNINGS, NOTE_NAMES, noteToMi
     trSave(d);
   }
 
-  // ——— Звук ноты (отдельный узел, не зависит от громкости метронома) ———
+  // ——— Звук ноты: сэмплы рояля (PianoSound), запасной синтезатор внутри модуля ———
   function playTone(midi) {
-    try {
-      ensureCtx();
-      if (!ctx || ctx.state !== "running") return;
-      var t = ctx.currentTime;
-      var f = midiFreq(midi);
-      var g = ctx.createGain();
-      g.connect(ctx.destination);
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(0.2, t + 0.012);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
-      var o1 = ctx.createOscillator();
-      o1.type = "triangle"; o1.frequency.value = f;
-      var o2 = ctx.createOscillator();
-      o2.type = "sine"; o2.frequency.value = f * 2;
-      var g2 = ctx.createGain(); g2.gain.value = 0.3;
-      o1.connect(g); o2.connect(g2).connect(g);
-      o1.start(t); o2.start(t);
-      o1.stop(t + 0.95); o2.stop(t + 0.95);
-    } catch (e) {}
+    try { window.PianoSound.play(midi); } catch (e) {}
   }
 
   // ——— Мелодии: window.MelodyData (melody-data.js), иначе встроенный набор ———
@@ -2491,7 +2732,7 @@ window.TunerEngine = { GuitarTuner, PitchDetector, TUNINGS, NOTE_NAMES, noteToMi
   var DRILLS = {
     notes: {
       title: "Отработка нот",
-      desc: "На стане появляется нота — сыграйте её на клавиатуре. Ошиблись — верная клавиша подсветится, а над ней появится стрелка. Уровни: случайные ноты и целые мелодии.",
+      desc: "На стане появляется нота — сыграйте её на клавиатуре. Задания в двух октавах: скрипичный ключ (До4–Си4) и басовый (До3–Си3), ключи чередуются по ходу раунда. Уровни: случайные ноты и целые мелодии.",
       levels: [
         { id: "notes", label: "Случайные ноты", hint: "12 нот за раунд — на скорость и точность" },
         { id: "melody", label: "Мелодии", hint: "Знакомые мелодии по нотам, от начала до конца" },
@@ -2603,8 +2844,8 @@ window.TunerEngine = { GuitarTuner, PitchDetector, TUNINGS, NOTE_NAMES, noteToMi
       '<div class="tr-tut-row"><span class="tr-tut-key tr-tut-key-ok" aria-hidden="true"></span>' +
       '<p class="tr-tut-text">Верная клавиша вспыхивает <b>зелёным</b>, ошибка — <b>красным</b>: тогда нужная клавиша подсветится, а над ней появится стрелка.</p></div>' +
       (id === "notes"
-        ? '<div class="tr-tut-row"><span class="tr-tut-key" aria-hidden="true"><kbd>A</kbd></span>' +
-          '<p class="tr-tut-text">На компьютере ноты можно играть клавишами <kbd>A</kbd> <kbd>W</kbd> <kbd>S</kbd> <kbd>E</kbd> <kbd>D</kbd> <kbd>F</kbd> <kbd>T</kbd> <kbd>G</kbd> <kbd>Y</kbd> <kbd>H</kbd> <kbd>U</kbd> <kbd>J</kbd>.</p></div>'
+        ? '<div class="tr-tut-row"><span class="tr-tut-key" aria-hidden="true"><kbd>A</kbd><kbd>Z</kbd></span>' +
+          '<p class="tr-tut-text">На компьютере две октавы: верхняя — <kbd>A</kbd>–<kbd>J</kbd> (диезы на <kbd>W</kbd> <kbd>E</kbd> <kbd>T</kbd> <kbd>Y</kbd> <kbd>U</kbd>), нижняя — <kbd>Z</kbd>–<kbd>M</kbd> (диезы на <kbd>2</kbd> <kbd>3</kbd> <kbd>5</kbd> <kbd>6</kbd> <kbd>7</kbd>).</p></div>'
         : "") +
       "</div>" +
       '<div class="tr-levels"></div>' +
@@ -2671,30 +2912,39 @@ window.TunerEngine = { GuitarTuner, PitchDetector, TUNINGS, NOTE_NAMES, noteToMi
     });
   }
 
-  // ——— Клавиатура-пианино ———
-  var BLACKS = { 61: 1, 63: 2, 66: 4, 68: 5, 70: 6 };
+  // ——— Клавиатура-пианино: две октавы, До3–Си4 ———
+  var BLACK_PC = [1, 3, 6, 8, 10];
+  function octRu(midi) { return Math.floor(midi / 12) - 1; }
   function createPiano(root) {
     pianoKeys = {};
     root.innerHTML = "";
+    var whIdx = {}, idx = 0;
     function mk(midi, cls) {
       var b = document.createElement("button");
       b.type = "button";
       b.className = "pkey " + cls;
       b.dataset.midi = midi;
-      b.setAttribute("aria-label", noteName(midi) + " — 4-я октава");
+      b.setAttribute("aria-label", noteName(midi) + " — " + octRu(midi) + "-я октава");
       var label = document.createElement("span");
       label.className = "pkey-label";
-      label.textContent = noteName(midi);
+      label.innerHTML = noteName(midi) + "<small>" + octRu(midi) + "</small>";
       b.appendChild(label);
       pianoKeys[midi] = b;
       return b;
     }
-    WHITE_MIDIS.forEach(function (m) { root.appendChild(mk(m, "white")); });
-    Object.keys(BLACKS).forEach(function (m) {
-      var b = mk(Number(m), "black");
-      b.style.left = "calc(" + (BLACKS[m] * 100 / 7) + "% - 4.6%)";
-      root.appendChild(b);
-    });
+    for (var m = C3; m <= B4; m++) {
+      if (BLACK_PC.indexOf(((m % 12) + 12) % 12) === -1) {
+        whIdx[m] = idx++;
+        root.appendChild(mk(m, "white"));
+      }
+    }
+    for (var m2 = C3; m2 <= B4; m2++) {
+      if (BLACK_PC.indexOf(((m2 % 12) + 12) % 12) !== -1) {
+        var b = mk(m2, "black");
+        b.style.left = "calc(" + (whIdx[m2 + 1] * 100 / 14) + "% - 2.3%)";
+        root.appendChild(b);
+      }
+    }
     root.addEventListener("pointerdown", function (e) {
       var key = e.target.closest(".pkey");
       if (!key || (e.pointerType === "mouse" && e.button !== 0)) return;
@@ -2979,8 +3229,13 @@ window.TunerEngine = { GuitarTuner, PitchDetector, TUNINGS, NOTE_NAMES, noteToMi
     core.addEventListener("pointercancel", function () { core.style.transform = ""; sw = null; });
   }
 
-  // ——— Клавиатура компьютера: ноты и навигация заданий ———
-  var KEYMAP = { KeyA: 60, KeyW: 61, KeyS: 62, KeyE: 63, KeyD: 64, KeyF: 65, KeyT: 66, KeyG: 67, KeyY: 68, KeyH: 69, KeyU: 70, KeyJ: 71 };
+  // ——— Клавиатура компьютера: две октавы (Z–M низ, A–J верх) и навигация заданий ———
+  var KEYMAP = {
+    // верхняя октава: До4–Си4
+    KeyA: 60, KeyW: 61, KeyS: 62, KeyE: 63, KeyD: 64, KeyF: 65, KeyT: 66, KeyG: 67, KeyY: 68, KeyH: 69, KeyU: 70, KeyJ: 71,
+    // нижняя октава: До3–Си3 (диезы — цифры 2 3 5 6 7)
+    KeyZ: 48, Digit2: 49, KeyX: 50, Digit3: 51, KeyC: 52, KeyV: 53, Digit5: 54, KeyB: 55, Digit6: 56, KeyN: 57, Digit7: 58, KeyM: 59,
+  };
   document.addEventListener("keydown", function (e) {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (viewTr.hidden || !round || round.finishedAt || !round.ui) return;
@@ -2997,6 +3252,388 @@ window.TunerEngine = { GuitarTuner, PitchDetector, TUNINGS, NOTE_NAMES, noteToMi
   });
 
   renderCards();
+})();
+</script>
+<script>
+/* ——— Аккорды гитары: библиотека (открытые формы и барре) + распознавание по звуку ——— */
+(function () {
+  "use strict";
+
+  // ===== Чистая логика (доступна для автотестов через window.__CH_TEST__) =====
+  var NOTE_EN = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+  var NOTE_RU = ["До", "До♯", "Ре", "Ре♯", "Ми", "Фа", "Фа♯", "Соль", "Соль♯", "Ля", "Ля♯", "Си"];
+  // Строй гитары: E2 A2 D3 G3 B3 E4 (от 6-й струны к 1-й)
+  var STRING_MIDIS = [40, 45, 50, 55, 59, 64];
+
+  var QUALITIES = {
+    maj:  { suffix: "",    label: "мажор",         tpl: [0, 4, 7] },
+    min:  { suffix: "m",   label: "минор",         tpl: [0, 3, 7] },
+    "7":  { suffix: "7",   label: "доминантсепт",  tpl: [0, 4, 7, 10] },
+    m7:   { suffix: "m7",  label: "минорный септ", tpl: [0, 3, 7, 10] },
+    maj7: { suffix: "maj7", label: "мажорный септ", tpl: [0, 4, 7, 11] },
+  };
+
+  // Открытые (без барре) формы: лады от 6-й струны к 1-й, -1 = не играется
+  var OPEN = {
+    "0:maj":  [-1, 3, 2, 0, 1, 0],   "2:maj":  [-1, -1, 0, 2, 3, 2],   "4:maj":  [0, 2, 2, 1, 0, 0],
+    "7:maj":  [3, 2, 0, 0, 0, 3],    "9:maj":  [-1, 0, 2, 2, 2, 0],
+    "9:min":  [-1, 0, 2, 2, 1, 0],   "2:min":  [-1, -1, 0, 2, 3, 1],   "4:min":  [0, 2, 2, 0, 0, 0],
+    "0:7":    [-1, 3, 2, 3, 1, 0],   "2:7":    [-1, -1, 0, 2, 1, 2],   "4:7":    [0, 2, 0, 1, 0, 0],
+    "7:7":    [3, 2, 0, 0, 0, 1],    "9:7":    [-1, 0, 2, 0, 2, 0],    "11:7":   [-1, 2, 1, 2, 0, 2],
+    "0:maj7": [-1, 3, 2, 0, 0, 0],   "4:maj7": [0, 2, 1, 1, 0, 0],     "7:maj7": [3, 2, 0, 0, 0, 2],
+    "9:maj7": [-1, 0, 2, 1, 2, 0],   "2:maj7": [-1, -1, 0, 2, 2, 2],
+    "9:m7":   [-1, 0, 2, 0, 1, 0],   "4:m7":   [0, 2, 0, 0, 0, 0],     "2:m7":   [-1, -1, 0, 2, 1, 1],
+  };
+
+  // Подвижные формы (барре): сдвиги лада от базового порожка
+  // e — ми-форма (барре от 6-й струны), a — ля-форма (барре от 5-й струны)
+  var SHAPES = {
+    maj:  { e: [0, 2, 2, 1, 0, 0], a: [-1, 0, 2, 2, 2, 0] },
+    min:  { e: [0, 2, 2, 0, 0, 0], a: [-1, 0, 2, 2, 1, 0] },
+    "7":  { e: [0, 2, 0, 1, 0, 0], a: [-1, 0, 2, 0, 2, 0] },
+    m7:   { e: [0, 2, 0, 0, 0, 0], a: [-1, 0, 2, 0, 1, 0] },
+    maj7: { e: [0, 2, 1, 1, 0, 0], a: [-1, 0, 2, 1, 2, 0] },
+  };
+
+  // Позиция лада для ми-формы (корень на 6-й струне) и ля-формы (на 5-й)
+  function eFret(rootPc) { var p = (rootPc + 8) % 12; return p < 1 ? p + 12 : p; }
+  function aFret(rootPc) { var p = (rootPc + 3) % 12; return p < 1 ? p + 12 : p; }
+
+  function chordName(rootPc, quality) { return NOTE_EN[rootPc] + QUALITIES[quality].suffix; }
+
+  function buildChords() {
+    var out = [];
+    Object.keys(QUALITIES).forEach(function (q) {
+      for (var root = 0; root < 12; root++) {
+        // открытая форма, если есть
+        var open = OPEN[root + ":" + q];
+        if (open) {
+          out.push({
+            root: root, quality: q, name: chordName(root, q),
+            frets: open.slice(), barre: null, pos: 1, kind: "open",
+            midis: chordMidis(open),
+          });
+        }
+        // барре: ми-форма и ля-форма
+        var ef = eFret(root), af = aFret(root);
+        if (ef >= 1 && ef <= 11) {
+          var fe = SHAPES[q].e.map(function (d) { return d < 0 ? -1 : d + ef; });
+          out.push({
+            root: root, quality: q, name: chordName(root, q),
+            frets: fe, barre: { from: 0, to: 5, fret: ef }, pos: ef, kind: "barre-e",
+            midis: chordMidis(fe),
+          });
+        }
+        if (af >= 1 && af <= 11) {
+          var fa = SHAPES[q].a.map(function (d) { return d < 0 ? -1 : d + af; });
+          out.push({
+            root: root, quality: q, name: chordName(root, q),
+            frets: fa, barre: { from: 1, to: 5, fret: af }, pos: af, kind: "barre-a",
+            midis: chordMidis(fa),
+          });
+        }
+      }
+    });
+    return out;
+  }
+  function chordMidis(frets) {
+    var midis = [];
+    for (var i = 0; i < 6; i++) if (frets[i] > 0) midis.push(STRING_MIDIS[i] + frets[i]);
+    return midis;
+  }
+
+  // ——— Диаграмма аккорда (SVG-строка) ———
+  function chordSVG(ch) {
+    var stringsX = [], fretY = [];
+    for (var i = 0; i < 6; i++) stringsX.push(15 + i * 14);
+    for (var j = 0; j < 5; j++) fretY.push(24 + j * 20);
+    var s = '<svg viewBox="0 0 100 132" aria-hidden="true">';
+    // порожек или номер лада
+    if (ch.pos <= 1) {
+      s += '<line x1="15" y1="24" x2="85" y2="24" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>';
+    } else {
+      s += '<text x="4" y="34" font-size="11" font-weight="700" fill="currentColor">' + ch.pos + '</text>';
+      s += '<text x="2" y="45" font-size="8" fill="currentColor">fr</text>';
+    }
+    for (var j2 = 0; j2 < 5; j2++) {
+      var sw = (ch.pos <= 1 && j2 === 0) ? 0 : 1.4;
+      if (sw) s += '<line x1="15" y1="' + fretY[j2] + '" x2="85" y2="' + fretY[j2] + '" stroke="currentColor" stroke-width="1.2" opacity=".55"/>';
+    }
+    for (var i2 = 0; i2 < 6; i2++) s += '<line x1="' + stringsX[i2] + '" y1="24" x2="' + stringsX[i2] + '" y2="104" stroke="currentColor" stroke-width="1.2" opacity=".8"/>';
+    // маркеры сверху: X / O
+    for (var i3 = 0; i3 < 6; i3++) {
+      var x = stringsX[i3];
+      if (ch.frets[i3] < 0) s += '<path d="M' + (x - 3) + ' 11 l6 6 M' + (x + 3) + ' 11 l-6 6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>';
+      else if (ch.frets[i3] === 0) s += '<circle cx="' + x + '" cy="14" r="3.2" fill="none" stroke="currentColor" stroke-width="1.4"/>';
+    }
+    // барре
+    if (ch.barre) {
+      var row = ch.barre.fret - ch.pos + 1;
+      var y = fretY[Math.max(0, row - 1)] + 10;
+      var x1 = stringsX[ch.barre.from] - 6.5, x2 = stringsX[ch.barre.to] + 6.5;
+      s += '<rect x="' + x1 + '" y="' + (y - 5) + '" width="' + (x2 - x1) + '" height="10" rx="5" fill="currentColor" opacity=".85"/>';
+    }
+    // точки
+    for (var i4 = 0; i4 < 6; i4++) {
+      var f = ch.frets[i4];
+      if (f < 1 || (ch.barre && f === ch.barre.fret)) continue; // струны барре уже закрыты полосой
+      var row2 = f - ch.pos + 1;
+      s += '<circle cx="' + stringsX[i4] + '" cy="' + (fretY[Math.max(0, row2 - 1)] + 10) + '" r="6.5" fill="currentColor"/>';
+    }
+    return s + "</svg>";
+  }
+
+  // ——— Распознавание: хромограмма -> шаблон аккорда (косинусная близость) ———
+  var TPL_WEIGHTS = [1.3, 1.15, 1.0, 0.85, 0.85]; // корень, терция, квинта, септимы
+  function matchChord(chroma) {
+    var best = null, second = null;
+    var chromaNorm = 0;
+    for (var c = 0; c < 12; c++) chromaNorm += (chroma[c] || 0) * (chroma[c] || 0);
+    chromaNorm = Math.sqrt(chromaNorm) || 1e-9;
+    for (var root = 0; root < 12; root++) {
+      Object.keys(QUALITIES).forEach(function (q) {
+        var tpl = QUALITIES[q].tpl, dot = 0, tplNorm = 0;
+        for (var i = 0; i < tpl.length; i++) {
+          var w = TPL_WEIGHTS[Math.min(i, TPL_WEIGHTS.length - 1)];
+          dot += w * (chroma[(root + tpl[i]) % 12] || 0);
+          tplNorm += w * w;
+        }
+        var score = dot / (chromaNorm * Math.sqrt(tplNorm));
+        var cand = { root: root, quality: q, name: chordName(root, q), score: score };
+        if (!best || score > best.score) { second = best; best = cand; }
+        else if (!second || score > second.score) second = cand;
+      });
+    }
+    best.confidence = Math.max(0, Math.min(1, best.score));
+    best.second = second;
+    return best;
+  }
+
+  // Хромограмма из спектра (частотные бины в дБ)
+  function chromaFromBins(freqData, sampleRate, fftSize) {
+    var chroma = new Array(12).fill(0);
+    var binHz = sampleRate / fftSize;
+    for (var i = 2; i < freqData.length; i++) {
+      var f = i * binHz;
+      if (f < 70 || f > 2200) continue;
+      var db = freqData[i];
+      if (db < -78) continue;
+      var mag = Math.pow(10, db / 20);
+      // класс высоты: ля4 (440 Гц) = 9, смещаем и берём по модулю 12
+      var pc = Math.round(12 * Math.log2(f / 440)) + 9;
+      pc = ((pc % 12) + 12) % 12;
+      chroma[pc] += mag;
+    }
+    return chroma;
+  }
+
+  var __CH_TEST__ = {
+    NOTE_EN: NOTE_EN, NOTE_RU: NOTE_RU, STRING_MIDIS: STRING_MIDIS, QUALITIES: QUALITIES,
+    OPEN: OPEN, SHAPES: SHAPES, eFret: eFret, aFret: aFret,
+    chordName: chordName, buildChords: buildChords, chordMidis: chordMidis,
+    chordSVG: chordSVG, matchChord: matchChord, chromaFromBins: chromaFromBins,
+  };
+  if (typeof window !== "undefined") window.__CH_TEST__ = __CH_TEST__;
+
+  // ===== Дальше — только DOM-интеграция =====
+  if (typeof document === "undefined" || !document.getElementById("chordsView")) return;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var tabC = $("tabChords"), viewC = $("chordsView");
+  var tabM = $("tabMetronome"), tabT = $("tabTuner"), tabTr = $("tabTraining");
+  var grid = $("chGrid"), filtersEl = $("chFilters");
+  var detBtn = $("chDetectBtn"), detErr = $("chDetectError"), detErrText = $("chDetectErrorText");
+  var detName = $("chDetName"), detConf = $("chDetConf"), chromaEl = $("chChroma"), histEl = $("chHist");
+
+  var ALL = buildChords();
+  var filter = { group: "all", barre: "all" }; // group: all|maj|min|7s ; barre: all|open|barre
+  var GROUPS = { all: "Все", maj: "Мажор", min: "Минор", "7s": "Септаккорды" };
+  var BARRER = { all: "Все формы", open: "Без барре", barre: "С барре" };
+  var GROUP_SETS = { all: Object.keys(QUALITIES), maj: ["maj"], min: ["min"], "7s": ["7", "m7", "maj7"] };
+
+  function subLabel(ch) {
+    var q = QUALITIES[ch.quality].label;
+    if (ch.kind === "open") return q + " · открытый";
+    if (ch.kind === "barre-e") return q + " · барре " + ch.pos + " лад";
+    return q + " · барре " + ch.pos + " лад (ля-форма)";
+  }
+  function visibleChords() {
+    return ALL.filter(function (ch) {
+      if (GROUP_SETS[filter.group].indexOf(ch.quality) === -1) return false;
+      if (filter.barre === "open" && ch.kind !== "open") return false;
+      if (filter.barre === "barre" && ch.kind === "open") return false;
+      return true;
+    });
+  }
+  function renderFilters() {
+    filtersEl.innerHTML = "";
+    function row(items, key) {
+      Object.keys(items).forEach(function (k) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "ch-chip" + (filter[key] === k ? " active" : "");
+        b.textContent = items[k];
+        b.addEventListener("click", function () { filter[key] = k; renderFilters(); renderGrid(); });
+        filtersEl.appendChild(b);
+      });
+    }
+    row(GROUPS, "group");
+    var sep = document.createElement("span");
+    sep.style.flexBasis = "100%";
+    sep.style.height = "0";
+    filtersEl.appendChild(sep);
+    row(BARRER, "barre");
+  }
+  function renderGrid() {
+    grid.innerHTML = "";
+    var list = visibleChords();
+    list.forEach(function (ch) {
+      var card = document.createElement("button");
+      card.type = "button";
+      card.className = "ch-card";
+      card.dataset.chord = ch.name + ":" + ch.kind + ":" + ch.pos;
+      card.innerHTML =
+        chordSVG(ch) +
+        '<span class="ch-name">' + ch.name + "</span>" +
+        '<span class="ch-sub">' + subLabel(ch) + "</span>";
+      card.addEventListener("click", function () {
+        try { window.PianoSound.playChord(ch.midis); } catch (e) {}
+      });
+      grid.appendChild(card);
+    });
+  }
+
+  // ——— Распознавание по микрофону ———
+  var det = { running: false, ctx: null, stream: null, analyser: null, freq: null, ring: [], lastShown: "", stable: 0, hist: [], raf: 0 };
+  var NOTE_EN_SHORT = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+
+  function renderChromaBars(chroma) {
+    var spans = chromaEl.children;
+    for (var i = 0; i < 12; i++) {
+      if (!spans[i]) continue;
+      var v = Math.min(1, chroma[i] || 0);
+      spans[i].style.height = Math.max(2, Math.round(v * 100)) + "%";
+      spans[i].classList.toggle("on", v > 0.45);
+    }
+  }
+  function addHistory(name) {
+    if (det.hist[0] === name) return;
+    det.hist.unshift(name);
+    det.hist = det.hist.slice(0, 8);
+    histEl.innerHTML = "";
+    det.hist.forEach(function (n, i) {
+      var b = document.createElement("b");
+      b.textContent = n;
+      if (i === 0) b.className = "fresh";
+      histEl.appendChild(b);
+    });
+  }
+  function detLoop() {
+    if (!det.running) return;
+    det.analyser.getFloatFrequencyData(det.freq);
+    var chroma = chromaFromBins(det.freq, det.ctx.sampleRate, det.analyser.fftSize);
+    det.ring.push(chroma);
+    if (det.ring.length > 7) det.ring.shift();
+    // медиана по каждому классу — гасит дрожание спектра
+    var med = new Array(12).fill(0);
+    for (var c = 0; c < 12; c++) {
+      var col = det.ring.map(function (fr) { return fr[c]; }).sort(function (a, b) { return a - b; });
+      med[c] = col[Math.floor(col.length / 2)];
+    }
+    var sum = med.reduce(function (a, b) { return a + b; }, 0);
+    renderChromaBars(sum > 0 ? med.map(function (v) { return v / sum; }) : med);
+    if (sum > 0.002) {
+      var m = matchChord(med);
+      if (m.name === det.lastShown) det.stable++;
+      else { det.stable = 1; det.lastShown = m.name; }
+      if (det.stable >= 3 && m.confidence > 0.6) {
+        detName.innerHTML = esc2(m.name) + ' <span class="ok">✓</span>';
+        detConf.textContent = NOTE_RU[m.root] + " " + QUALITIES[m.quality].label + " · уверенность " + Math.round(m.confidence * 100) + "%";
+        addHistory(m.name);
+      } else if (det.stable >= 3) {
+        detName.textContent = m.name;
+        detConf.textContent = "похоже на " + NOTE_RU[m.root] + " " + QUALITIES[m.quality].label + " — сыграйте аккорд чище (" + Math.round(m.confidence * 100) + "%)";
+      }
+    } else {
+      det.stable = 0;
+      det.lastShown = "";
+    }
+    det.raf = requestAnimationFrame(detLoop);
+  }
+  function esc2(s) { return String(s).replace(/[&<>"]/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
+
+  async function startDetector() {
+    detErr.hidden = true;
+    try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error("getUserMedia недоступен (нужен HTTPS или localhost)");
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!det.ctx) det.ctx = new AC({ latencyHint: "interactive" });
+      if (det.ctx.state === "suspended") await det.ctx.resume();
+      det.stream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 },
+      });
+      var src = det.ctx.createMediaStreamSource(det.stream);
+      det.analyser = det.ctx.createAnalyser();
+      det.analyser.fftSize = 8192;
+      det.analyser.smoothingTimeConstant = 0.55;
+      det.freq = new Float32Array(det.analyser.frequencyBinCount);
+      src.connect(det.analyser);
+      det.ring = [];
+      det.running = true;
+      detBtn.textContent = "Выключить микрофон";
+      detName.textContent = "…";
+      detConf.textContent = "Слушаю — сыграйте аккорд";
+      detLoop();
+    } catch (e) {
+      detErrText.textContent = "Не удалось включить микрофон: " + (e && e.message ? e.message : e) + ". Разрешите доступ к микрофону и попробуйте снова.";
+      detErr.hidden = false;
+      stopDetector();
+    }
+  }
+  function stopDetector() {
+    det.running = false;
+    cancelAnimationFrame(det.raf);
+    if (det.stream) det.stream.getTracks().forEach(function (t) { t.stop(); });
+    det.stream = null;
+    detBtn.textContent = "Включить микрофон";
+  }
+  detBtn.addEventListener("click", function () { det.running ? stopDetector() : startDetector(); });
+
+  // шкала хромы: 12 столбиков с подписями
+  for (var ci = 0; ci < 12; ci++) {
+    var span = document.createElement("span");
+    span.dataset.n = NOTE_EN_SHORT[ci];
+    chromaEl.appendChild(span);
+  }
+
+  // ——— Вкладка ———
+  function setVisible(on) {
+    viewC.hidden = !on;
+    tabC.setAttribute("aria-selected", String(on));
+    tabC.tabIndex = on ? 0 : -1;
+    if (on) {
+      $("metronomeView").hidden = true;
+      $("tunerView").hidden = true;
+      $("trainingView").hidden = true;
+      tabM.setAttribute("aria-selected", "false"); tabM.tabIndex = -1;
+      tabT.setAttribute("aria-selected", "false"); tabT.tabIndex = -1;
+      tabTr.setAttribute("aria-selected", "false"); tabTr.tabIndex = -1;
+      try { if (state.playing) stop(); } catch (e) {}
+      var tBtn = $("tStartBtn");
+      if (tBtn && tBtn.classList.contains("playing")) tBtn.click();
+      try { window.PianoSound.warmup(); } catch (e) {}
+    } else {
+      stopDetector(); // уходим с вкладки — освобождаем микрофон
+    }
+  }
+  tabC.addEventListener("click", function () { setVisible(true); });
+  [tabM, tabT, tabTr].forEach(function (t) {
+    t.addEventListener("click", function () { setVisible(false); });
+  });
+  window.__CHORDS__ = { suspend: function () { setVisible(false); } };
+
+  renderFilters();
+  renderGrid();
 })();
 </script>
 </body>
