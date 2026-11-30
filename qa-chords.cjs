@@ -26,27 +26,45 @@ const { chromium } = require('playwright');
   console.log('TAB', JSON.stringify(info));
   await page.screenshot({ path: '../qa-chords-mobile.png', fullPage: false });
 
-  // Фильтры: минор + без барре
-  await page.click('.ch-chip >> nth=1'); // Мажор? порядок: Все, Мажор, Минор, Септаккорды, | Все формы, Без барре, С барре
-  await page.click('.ch-chip >> nth=4'); // Септаккорды -> потом nth=2 Минор
-  await page.click('.ch-chip >> nth=2');
+  // Фильтры: порядок чипов: Все, Мажор, Минор, Септаккорды, Сус, Секстаккорды | Все формы, Без барре, С барре
+  await page.click('.ch-chip >> nth=2'); // Минор
   const filtered = await page.evaluate(() => ({
     cards: document.querySelectorAll('.ch-card').length,
     first: document.querySelector('.ch-card .ch-sub') ? document.querySelector('.ch-card .ch-sub').textContent : null,
   }));
   console.log('FILTERED min', JSON.stringify(filtered));
-  await page.click('.ch-chip >> nth=5'); // Без барре
+  await page.click('.ch-chip >> nth=7'); // Без барре
   const openOnly = await page.evaluate(() => ({
     cards: document.querySelectorAll('.ch-card').length,
     subs: [...document.querySelectorAll('.ch-card .ch-sub')].slice(0, 3).map(e => e.textContent),
   }));
   console.log('FILTERED open', JSON.stringify(openOnly));
+  await page.click('.ch-chip >> nth=5'); // Секстаккорды (проверка новых групп)
+  const sixCount = await page.evaluate(() => document.querySelectorAll('.ch-card').length);
+  console.log('FILTERED six', sixCount);
 
   // Сброс фильтров, клик по аккорду
   await page.click('.ch-chip >> nth=0');
-  await page.click('.ch-chip >> nth=3'); // "Все формы"
+  await page.click('.ch-chip >> nth=6'); // "Все формы"
   const counts = await page.evaluate(() => document.querySelectorAll('.ch-card').length);
   console.log('CARDS ALL', counts);
+
+  // Поиск по аккордам
+  const search = async q => {
+    await page.fill('#chSearch', q);
+    return page.evaluate(() => ({
+      cards: document.querySelectorAll('.ch-card').length,
+      names: [...document.querySelectorAll('.ch-card .ch-name')].slice(0, 4).map(e => e.textContent),
+      count: document.getElementById('chSearchCount').textContent,
+      empty: !!document.querySelector('.ch-empty'),
+    }));
+  };
+  console.log('SEARCH am', JSON.stringify(await search('Am')));
+  console.log('SEARCH до минор', JSON.stringify(await search('до минор')));
+  console.log('SEARCHsus', JSON.stringify(await search('sus')));
+  console.log('SEARCH Фь', JSON.stringify(await search('Фь')));
+  console.log('SEARCH zzzz', JSON.stringify(await search('zzzz')));
+  console.log('SEARCH empty', JSON.stringify(await search('')));
   await page.click('.ch-card >> nth=0');
   await page.waitForTimeout(400);
 

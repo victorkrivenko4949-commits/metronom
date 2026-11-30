@@ -12,6 +12,7 @@ test("разметка вкладки «Аккорды»", () => {
   assert.match(html, /<main[^>]*id="chordsView"[^>]*role="tabpanel"/);
   assert.match(html, /id="chGrid"/);
   assert.match(html, /id="chDetectBtn"/);
+  assert.match(html, /id="chSearch"/, "поле поиска аккордов");
 });
 
 // ——— 2. Чистая логика (через window.__CH_TEST__) ———
@@ -34,11 +35,12 @@ test("позиции барре: ми- и ля-формы", () => {
   assert.equal(ch.aFret(9), 0 + 12, "A — открытая (ля-форма не используется как барре)");
 });
 
-test("buildChords: полный набор, у каждого корня мажор и минор, открытые и барре", () => {
+test("buildChords: полный набор, у каждого корня все качества, открытые и барре", () => {
   const all = ch.buildChords();
-  assert.ok(all.length > 100, "должно быть больше 100 форм");
+  assert.ok(all.length >= 230, "должно быть не меньше 230 форм");
+  const qualities = Object.keys(ch.QUALITIES);
   for (let root = 0; root < 12; root++) {
-    for (const q of ["maj", "min", "7", "m7", "maj7"]) {
+    for (const q of qualities) {
       const forms = all.filter(c => c.root === root && c.quality === q);
       assert.ok(forms.length >= 2, `у ${ch.chordName(root, q)} меньше двух форм`);
       assert.ok(forms.some(c => c.kind !== "open"), `нет барре-формы у ${ch.chordName(root, q)}`);
@@ -46,11 +48,51 @@ test("buildChords: полный набор, у каждого корня маж�
   }
   // открытые формы — только для классических аккордов
   const open = all.filter(c => c.kind === "open");
-  assert.ok(open.length >= 15, "мало открытых форм");
+  assert.ok(open.length >= 38, "мало открытых форм");
   assert.ok(open.some(c => c.name === "C"), "нет открытого C");
   assert.ok(open.some(c => c.name === "Em"), "нет открытого Em");
+  assert.ok(open.some(c => c.name === "F"), "нет лёгкого F без барре");
+  assert.ok(open.some(c => c.name === "Asus2"), "нет открытого Asus2");
+  assert.ok(open.some(c => c.name === "C6"), "нет открытого C6");
+  assert.ok(open.some(c => c.name === "Am6"), "нет открытого Am6");
   // без барре не бывает G#m и т.п.
   assert.ok(!open.some(c => c.root === 8 && c.quality === "min"), "G#m не бывает открытым");
+});
+
+test("звуковой состав: каждая форма состоит только из нот аккорда", () => {
+  const all = ch.buildChords();
+  for (const c of all) {
+    const pcs = new Set(c.midis.map(m => m % 12));
+    const tpl = ch.QUALITIES[c.quality].tpl.map(t => (t + c.root) % 12);
+    const fifth = (c.root + 7) % 12;
+    // квинту в четырёхзвучных аккордах разрешено опускать (C7 x32310, C6 x32210)
+    const canDrop5 = ch.QUALITIES[c.quality].tpl.length >= 4 && pcs.size >= 3;
+    const missing = tpl.filter(t => !pcs.has(t) && !(t === fifth && canDrop5));
+    assert.deepEqual(missing, [], `${c.name} ${c.kind} [${c.frets}]: не хватает нот ${missing}`);
+    for (const p of pcs) assert.ok(tpl.includes(p), `${c.name} ${c.kind}: чужая нота pc${p}`);
+    assert.ok(pcs.has(c.root), `${c.name} ${c.kind}: нет основного тона`);
+  }
+});
+
+test("chordMidis: открытые струны звучат", () => {
+  // открытый C (x32010): струна соль открыта — G (55) обязана звучать
+  const c = ch.buildChords().find(x => x.name === "C" && x.kind === "open");
+  assert.ok(c.midis.includes(55), "открытая струна G не входит в звучание C");
+  assert.deepEqual(c.midis, [48, 52, 55, 60, 64]);
+});
+
+test("поиск: латиница, флаты, русские названия и раскладка", () => {
+  const all = ch.buildChords();
+  const find = q => all.filter(c => ch.matchesQuery(c, q.toLowerCase()));
+  assert.ok(find("Am").some(c => c.name === "Am"), "Am по «am»");
+  assert.ok(find("Am").every(c => c.root === 9), "«am» не находит чужих корней");
+  assert.ok(find("Bb").some(c => c.name === "A#"), "A# по «bb»");
+  assert.ok(find("до минор").some(c => c.name === "Cm"), "Cm по «до минор»");
+  assert.ok(find("ля").some(c => c.name === "Am" || c.name === "A"), "«ля» находит аккорды ля");
+  assert.ok(find("септ").some(c => c.name === "G7"), "«септ» находит септаккорды");
+  assert.ok(find("sus").some(c => c.name === "Dsus2"), "«sus» находит сус-аккорды");
+  assert.ok(find("Фь").some(c => c.name === "Am"), "русская раскладка «Фь» → Am");
+  assert.equal(find("zzzz").length, 0, "мусорный запрос ничего не находит");
 });
 
 test("аккорды: лады и midi корректны", () => {
